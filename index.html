@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ff6b35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="C Lanches">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <title>C Lanches — Faça seu Pedido</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(180deg, #fff5f0, #ffe4d6); min-height: 100vh; padding: 15px; padding-bottom: 100px; }
+        .container { max-width: 420px; margin: 0 auto; }
+        header { text-align: center; padding: 15px; }
+        .icon-wrap { width: 100px; height: 100px; margin: 0 auto 10px; }
+        .icon-wrap svg { width: 100%; height: 100%; }
+        h1 { color: #e65c00; font-size: 24px; }
+        .inicio-card { background: #fff; border-radius: 20px; padding: 25px; text-align: center; box-shadow: 0 6px 18px rgba(230,92,0,0.15); margin-bottom: 20px; }
+        .inicio-card h2 { color: #e65c00; margin-bottom: 15px; }
+        .inicio-card input { width: 100%; padding: 14px; border: 2px solid #ffccb3; border-radius: 12px; font-size: 16px; margin-bottom: 10px; outline: none; }
+        .btn-laranja { background: linear-gradient(135deg, #ff751a, #e65c00); color: #fff; border: none; padding: 14px 30px; border-radius: 12px; font-size: 17px; font-weight: bold; cursor: pointer; width: 100%; }
+        .btn-laranja:active { transform: scale(0.97); }
+        .oculto { display: none !important; }
+        .categoria { margin: 20px 0; }
+        .categoria h2 { color: #e65c00; font-size: 19px; margin-bottom: 12px; padding-left: 5px; border-left: 4px solid #ff751a; }
+        .item { background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 3px 8px rgba(230,92,0,0.08); transition: opacity 0.3s; }
+        .item.esgotado { opacity: 0.4; position: relative; }
+        .item.esgotado::after { content: "ESGOTADO"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #e74c3c; color: #fff; padding: 5px 15px; border-radius: 8px; font-weight: bold; font-size: 14px; }
+        .item-nome { font-weight: bold; color: #333; font-size: 16px; }
+        .item-desc { color: #666; font-size: 13px; margin: 4px 0 8px; }
+        .item-valor { color: #e65c00; font-weight: bold; font-size: 15px; }
+        .qtd-wrap { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .qtd-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #ff751a; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .qtd-num { font-size: 17px; font-weight: bold; min-width: 25px; text-align: center; }
+        .resumo { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px; background: #fff; padding: 15px; border-top: 3px solid #ff751a; box-shadow: 0 -4px 12px rgba(0,0,0,0.1); }
+        .resumo-valor { font-size: 20px; font-weight: bold; color: #e65c00; margin-bottom: 10px; }
+        .btn-verde { background: linear-gradient(135deg, #2ecc71, #27ae60); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; }
+        .entrega-card { background: #fff; border-radius: 14px; padding: 18px; margin: 15px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .entrega-card h3 { color: #e65c00; margin-bottom: 12px; font-size: 16px; }
+        .opcao { padding: 12px; border: 2px solid #ffccb3; border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: 0.2s; }
+        .opcao.ativa { border-color: #ff751a; background: #fff5f0; }
+        .localizacao { margin-top: 10px; }
+        .btn-wpp { background: linear-gradient(135deg, #25d366, #1da858); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 12px; }
+        .resumo-pedido { background: #fff9f5; border-radius: 10px; padding: 12px; margin: 10px 0; }
+        .resumo-pedido p { margin: 4px 0; font-size: 14px; }
+        .install-box { margin: 15px 0; text-align: center; }
+        .btn-instalar { background: linear-gradient(135deg, #7b2cbf, #9d65c9); color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .link-painel { text-align: center; margin-top: 15px; }
+        .link-painel a { color: #888; font-size: 13px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="install-box oculto" id="caixaInstalar">
+        <button class="btn-instalar" id="btnInstalar">📲 INSTALAR APLICATIVO</button>
+    </div>
+
+    <div id="telaInicio">
+        <header>
+            <div class="icon-wrap">
+                <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="pao" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffd98e"/>
+                            <stop offset="100%" stop-color="#ffc14f"/>
+                        </linearGradient>
+                        <linearGradient id="carne" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a83232"/>
+                            <stop offset="100%" stop-color="#8c2020"/>
+                        </linearGradient>
+                        <linearGradient id="alface" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#7ed957"/>
+                            <stop offset="100%" stop-color="#4caf50"/>
+                        </linearGradient>
+                        <linearGradient id="queijo" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffe066"/>
+                            <stop offset="100%" stop-color="#ffcc00"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="256" cy="256" r="240" fill="#fff5ee"/>
+                    <ellipse cx="256" cy="140" rx="160" ry="70" fill="url(#pao)"/>
+                    <ellipse cx="256" cy="170" rx="140" ry="25" fill="url(#alface)"/>
+                    <ellipse cx="256" cy="195" rx="145" ry="18" fill="url(#queijo)"/>
+                    <ellipse cx="256" cy="220" rx="150" ry="30" fill="url(#carne)"/>
+                    <ellipse cx="256" cy="260" rx="140" ry="25" fill="url(#pao)"/>
+                    <ellipse cx="256" cy="300" rx="130" ry="50" fill="url(#pao)"/>
+                    <text x="256" y="410" text-anchor="middle" font-size="38" font-weight="bold" fill="#e65c00">C Lanches</text>
+                </svg>
+            </div>
+            <h1>C Lanches</h1>
+        </header>
+        <div class="inicio-card">
+            <h2>Bem-vindo! 😋</h2>
+            <input type="text" id="nomeCliente" placeholder="Digite seu nome completo..." required>
+            <button class="btn-laranja" onclick="entrar()">🍔 Entrar e Fazer Pedido</button>
+        </div>
+    </div>
+
+    <div id="telaPedidos" class="oculto">
+        <div class="categoria">
+            <h2>🍔 Lanches</h2>
+            <div id="listaLanches"></div>
+        </div>
+        <div class="categoria">
+            <h2>🥤 Bebidas</h2>
+            <div id="listaBebidas"></div>
+        </div>
+        <div class="link-painel">
+            <a href="painel.html">🔐 Painel de Controle — Dona</a>
+        </div>
+    </div>
+
+    <div id="telaEntrega" class="oculto">
+        <div class="entrega-card">
+            <h3>📋 Resumo do Pedido</h3>
+            <div id="resumoPedido" class="resumo-pedido"></div>
+            <p class="resumo-valor">Total: R$ <span id="valorTotal">0,00</span></p>
+        </div>
+        <div class="entrega-card">
+            <h3>📍 Como deseja receber?</h3>
+            <div class="opcao" id="opRetirada" onclick="escolherOpcao('retirada')">✋ Retirar no Local</div>
+            <div class="opcao" id="opEntrega" onclick="escolherOpcao('entrega')">🚚 Entregar em Casa</div>
+            <div class="localizacao oculto" id="caixaLocalizacao">
+                <button class="btn-laranja" onclick="pegarLocalizacao()">📍 Usar Minha Localização</button>
+                <p id="localTexto" style="margin-top:8px; font-size:14px; color:#555;"></p>
+            </div>
+        </div>
+        <button class="btn-verde" onclick="confirmarPedido()">✅ CONFIRMAR PEDIDO</button>
+        <button class="btn-wpp oculto" id="btnWhatsApp" onclick="enviarWhatsApp()">📤 ENVIAR PELO WHATSAPP</button>
+    </div>
+
+    <div class="resumo oculto" id="resumoFixo">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <span style="font-size:14px; color:#666;">Total:</span>
+                <div class="resumo-valor">R$ <span id="valorResumo">0,00</span></div>
+            </div>
+            <button class="btn-verde" onclick="verResumo()">✅ Ver Resumo</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAl3aKhXjAuME_gcDld3Tbu8ru2slUeS0o",
+  authDomain: "fluxo-tech2005.firebaseapp.com",
+  databaseURL: "https://fluxo-tech2005-default-rtdb.firebaseio.com",
+  projectId: "fluxo-tech2005",
+  storageBucket: "fluxo-tech2005.firebasestorage.app",
+  messagingSenderId: "789289943112",
+  appId: "1:789289943112:web:912d08f32b48d3c24e987d"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const cardapio = {
+    lanches: [
+        { id:1, nome:"X-Salada", desc:"Pão, carne, queijo, alface, tomate", valor:18.90 },
+        { id:2, nome:"X-Bacon", desc:"Pão, carne, queijo, bacon, molho", valor:22.00 },
+        { id:3, nome:"X-Calabresa", desc:"Pão, carne, queijo, calabresa, tomate", valor:21.50 },
+        { id:4, nome:"X-Tudo", desc:"Pão, 2 carnes, queijo, bacon, ovo, presunto", valor:28.00 }
+    ],
+    bebidas: [
+        { id:101, nome:"Coca-Cola 350ml", desc:"Refrigerante gelado", valor:6.00 },
+        { id:102, nome:"Coca-Cola 600ml", desc:"Refrigerante gelado", valor:9.50 },
+        { id:103, nome:"Guaraná 350ml", desc:"Refrigerante gelado", valor:5.50 },
+        { id:104, nome:"Suco Natural", desc:"Sabor de sua preferência", valor:8.00 }
+    ]
+};
+
+let nomeCliente = "";
+let pedido = {};
+let valorTotal = 0;
+let tipoEntrega = "";
+let localizacao = "";
+let estoque = {};
+
+db.ref('estoque').on('value', (snap) => {
+    estoque = snap.val() || {};
+    if(!document.getElementById('listaLanches').classList.contains('oculto')) carregarCardapio();
+});
+
+function entrar(){
+    nomeCliente = document.getElementById('nomeCliente').value.trim();
+    if(!nomeCliente) { alert("⚠️ Digite seu nome!"); return; }
+    document.getElementById('telaInicio').classList.add('oculto');
+    document.getElementById('caixaInstalar').classList.remove('oculto');
+    document.getElementById('telaPedidos').classList.remove('oculto');
+    document.getElementById('resumoFixo').classList.remove('oculto');
+    carregarCardapio();
+}
+
+function carregarCardapio(){
+    let htmlLanches = "", htmlBebidas = "";
+    cardapio.lanches.forEach(item => {
+        pedido[item.id] = 0;
+        const esgotado = estoque['item_'+item.id] === false;
+        htmlLanches += `
+        <div class="item ${esgotado ? 'esgotado' : ''}">
+            <div class="item-nome">🍔 ${item.nome}</div>
+            <div class="item-desc">${item.desc}</div>
+            <div class="item-valor">R$ ${item.valor.toFixed(2).replace('.',',')}</div>
+            <div class="qtd-wrap">
+                <button class="qtd-btn" onclick="alterarQtd(${item.id}, -1)" ${esgotado ? 'disabled style="opacity:0.3"' : ''}>−</button>
+                <span class="qtd-num" id="qtd${item.id}">0</span>
+                <button class="qtd-btn" onclick="alterarQtd(${item.id}, 1)" ${esgotado ? 'disabled style="opacity:0.3"' : ''}>+</button>
+            </div>
+        </div>`;
+    });
+    cardapio.bebidas.forEach(item => {
+        pedido[item.id] = 0;
+        const esgotado = estoque['item_'+item.id] === false;
+        htmlBebidas += `
+        <div class="item ${esgotado ? 'esgotado' : ''}">
+            <div class="item-nome">🥤 ${item.nome}</div>
+            <div class="item-desc">${item.desc}</div>
+            <div class="item-valor">R$ ${item.valor.toFixed(2).replace('.',',')}</div>
+            <div class="qtd-wrap">
+                <button class="qtd-btn" onclick="alterarQtd(${item.id}, -1)" ${esgotado ? 'disabled style="opacity:0.3"' : ''}>−</button>
+                <span class="qtd-num" id="qtd${item.id}">0</span>
+                <button class="qtd-btn" onclick="alterarQtd(${item.id}, 1)" ${esgotado ? 'disabled style="opacity:0.3"' : ''}>+</button>
+            </div>
+        </div>`;
+    });
+    document.getElementById('listaLanches').innerHTML = htmlLanches;
+    document.getElementById('listaBebidas').innerHTML = htmlBebidas;
+}
+
+function alterarQtd(id, qtd){
+    pedido[id] += qtd;
+    if(pedido[id] < 0) pedido[id] = 0;
+    document.getElementById('qtd'+id).textContent = pedido[id];
+    calcularTotal();
+}
+
+function calcularTotal(){
+    valorTotal = 0;
+    [...cardapio.lanches, ...cardapio.bebidas].forEach(item => {
+        if(estoque['item_'+item.id] !== false) valorTotal += item.valor * pedido[item.id];
+    });
+    document.getElementById('valorResumo').textContent = valorTotal.toFixed(2).replace('.',',');
+}
+
+function verResumo(){
+    if(valorTotal === 0) { alert("⚠️ Escolha pelo menos 1 item disponível!"); return; }
+    document.getElementById('telaPedidos').classList.add('oculto');
+    document.getElementById('resumoFixo').classList.add('oculto');
+    document.getElementById('telaEntrega').classList.remove('oculto');
+    let resumo = `<p><strong>Cliente:</strong> ${nomeCliente}</p><hr style="margin:8px 0; border:none; border-top:1px solid #ffccb3;">`;
+    [...cardapio.lanches, ...cardapio.bebidas].forEach(item => {
+        if(pedido[item.id] > 0 && estoque['item_'+item.id] !== false){
+            resumo += `<p>${item.nome} × ${pedido[item.id]} = R$ ${(item.valor*pedido[item.id]).toFixed(2).replace('.',',')}</p>`;
+        }
+    });
+    document.getElementById('resumoPedido').innerHTML = resumo;
+    document.getElementById('valorTotal').textContent = valorTotal.toFixed(2).replace('.',',');
+}
+
+function escolherOpcao(tipo){
+    tipoEntrega = tipo;
+    document.getElementById('opRetirada').classList.remove('ativa');
+    document.getElementById('opEntrega').classList.remove('ativa');
+    if(tipo === 'retirada'){
+        document.getElementById('opRetirada').classList.add('ativa');
+        document.getElementById('caixaLocalizacao').classList.add('oculto');
+    } else {
+        document.getElementById('opEntrega').classList.add('ativa');
+        document.getElementById('caixaLocalizacao').classList.remove('oculto');
+    }
+}
+
+function pegarLocalizacao(){
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(pos => {
+            localizacao = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+            document.getElementById('localTexto').textContent = "✅ Localização capturada!";
+        }, err => {
+            localizacao = prompt("Digite seu endereço completo:");
+        });
+    } else {
+        localizacao = prompt("Digite seu endereço completo:");
+    }
+}
+
+function confirmarPedido(){
+    if(!tipoEntrega) { alert("⚠️ Escolha Retirada ou Entrega!"); return; }
+    if(tipoEntrega === 'entrega' && !localizacao) { alert("⚠️ Capture sua localização!"); return; }
+    const dadosPedido = {
+        nome: nomeCliente, itens: pedido, tipo: tipoEntrega,
+        localizacao: localizacao || "Retirada no local",
+        total: valorTotal.toFixed(2),
+        data: new Date().toLocaleString('pt-BR')
+    };
+    db.ref('pedidos').push(dadosPedido).then(() => {
+        alert("✅ Pedido salvo! Agora envie pelo WhatsApp!");
+        document.getElementById('btnWhatsApp').classList.remove('oculto');
+    });
+}
+
+function enviarWhatsApp(){
+    let texto = `🍔 NOVO PEDIDO — C Lanches\n\nCliente: ${nomeCliente}\nData: ${new Date().toLocaleString('pt-BR')}\n\n=== ITENS ===\n`;
+    [...cardapio.lanches, ...cardapio.bebidas].forEach(item => {
+        if(pedido[item.id] > 0 && estoque['item_'+item.id] !== false){
+            texto += `${item.nome} × ${pedido[item.id]} = R$ ${(item.valor*pedido[item.id]).toFixed(2).replace('.',',')}\n`;
+        }
+    });
+    texto += `\n💰 TOTAL: R$ ${valorTotal.toFixed(2).replace('.',',')}\n\n📦 ${tipoEntrega === 'retirada' ? 'Retirada no Local' : `Entrega em:\n${localizacao}`}`;
+    window.open(`https://wa.me/556796012955?text=${encodeURIComponent(texto)}`, '_blank');
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+document.getElementById('btnInstalar').addEventListener('click', async () => {
+    if(deferredPrompt){
+        deferredPrompt.prompt();
+        const {outcome} = await deferredPrompt.userChoice;
+        if(outcome === 'accepted') document.getElementById('caixaInstalar').classList.add('oculto');
+    }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+</script>
+</body>
+</html>
